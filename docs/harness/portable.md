@@ -41,12 +41,17 @@ For OMP, use its documented Agent Skills discovery path or install skills throug
 
 “DSA” is not enough to identify a specific agent client or its skills API. Until the product and version are known, use the portable `SKILL.md` source manually or through any Agent Skills-compatible discovery mechanism. Do not claim native discovery, tool mappings, or installation support for an unidentified product.
 
-## Known non-portable source material
+## Known conditional features
+
+The core entry points (`setup-pstack`, `poteto-mode`, `how`, `arena`, `swarm`, and `interrogate`) use the portable config and runtime capability fallback. These optional features still require a matching client capability and must not be treated as universally executable:
 
 - `automations/benny/` relies on Cursor Automations and Cursor-specific setup flows. It is retained as upstream source material, not a portable skill.
+- `skills/automate-me/` and `skills/create-verification-skill/` need a client skill-authoring or real-app control surface. They use the current client's documented equivalent when one exists; otherwise stop with the missing capability.
+- `skills/make-bot-ui/` needs a browser/control surface and a webhook-capable bot integration.
 - `agents/*.md` include upstream subagent conventions. Adapt their metadata and invocation to a client's actual agent API before use.
-- `skills/setup-pstack/SKILL.md` is the portable project initializer. It writes `.pstack/config.yaml` for every client and only writes a Cursor projection when running under Cursor.
-- `docs/guide/` and some other skill/playbook text mention Cursor commands, plugin paths, external products, or model slugs. Translate those instructions at the client boundary; do not assume string substitution makes them compatible.
+- `docs/guide/` and some other playbook text mention Cursor commands, plugin paths, external products, or model slugs. Treat those as client-specific examples, not portable defaults.
+
+A skill that cannot map its required capability must report `unsupported in <client>` or use the documented sequential fallback. It must not claim an external action happened.
 
 ## Upstream provenance
 

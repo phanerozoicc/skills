@@ -68,7 +68,6 @@
   "portable_project_initializer": "scripts/init-project.mjs",
   "portable_config_template": "pstack.config.example.yaml",
   "adapters": [
-    "adapters/cursor/",
     "adapters/codex/",
     "adapters/omp/"
   ],

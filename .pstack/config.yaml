@@ -1,0 +1,18 @@
+version: 1
+client: auto
+budget: large
+reasoning:
+  default: auto
+roles:
+  feature_refactoring: auto
+  bug_fix: auto
+  perf_issue: auto
+  hillclimb: auto
+  judgment_prose: auto
+  arena_runners: auto
+  arena_cross_judge_pool: auto
+  swarm_workers: auto
+  interrogate_reviewers: auto
+verification:
+  require_real_artifact: true
+  project_skill: auto
