@@ -17,7 +17,7 @@ https://github.com/phanerozoicc/skills
 3. 读 `.pstack/config.yaml`，把它作为项目级 pstack 配置源。
 4. 判断当前运行环境是 Cursor、Codex、OMP 还是其他 Agent。不要根据目录名猜工具 API。
 5. 需要进行非简单任务时，优先读取 `skills/poteto-mode/SKILL.md`，然后按它匹配的 playbook 执行。
-6. 只有在 `.pstack/config.yaml` 不存在，或者用户明确要求初始化、修改预算或模型时，才调用 `setup-pstack`。
+6. `.pstack/config.yaml` 不存在时调用 `setup-pstack`；如果配置中的 `reasoning.default` 仍是 `auto`，普通调用会再询问一次默认模型策略。修改预算、模型或角色时也调用它。
 7. 使用当前 Agent 真实支持的工具、子代理字段、模型名、隔离方式和验证方式。不要把 Cursor、Codex 或 OMP 的 schema 互相套用。
 8. 任何外部动作、子代理、自动化、浏览器操作、PR 操作或模型调用，都必须报告实际执行结果。没有执行就不能声称成功。
 9. 修改完成后运行与变更对应的最小验证，并在回复中列出命令和结果。
@@ -57,7 +57,7 @@ cd skills
 /poteto-mode
 ```
 
-`.pstack/config.yaml` 已经存在。`setup-pstack` 默认只读取并报告配置；只有明确要求修改预算或模型时才进行配置。
+`.pstack/config.yaml` 已经存在。若 `reasoning.default` 仍为 `auto`，`setup-pstack` 会询问一次默认模型策略；它不会再询问九个角色。选择具体模型后，所有 `auto` 角色都会继承该默认模型。
 
 ### Codex
 
@@ -123,7 +123,7 @@ verification:
   project_skill: auto
 ```
 
-`auto` 表示使用当前 Agent 会话的模型和能力，不代表某个固定供应商。客户端没有子代理或 panel API 时，相关阶段必须顺序执行或明确说明不支持。
+`reasoning.default: auto` 表示使用当前 Agent 会话的模型和能力，不代表某个固定供应商。设置具体默认模型后，角色值为 `auto` 的角色会继承它。客户端没有子代理或 panel API 时，相关阶段必须顺序执行或明确说明不支持。
 
 项目配置默认可提交。不要把 token、凭据、聊天记录、绝对机器路径或临时运行数据写入仓库。
 

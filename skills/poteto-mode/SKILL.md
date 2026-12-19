@@ -84,7 +84,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use the installed pstack worker profile for subagents spawned by a playbook.** The current client may call this an agent type, worker profile, or subagent skill. Use only the fields its documented API accepts. The chat that receives `/poteto-mode` owns the playbook and verification; routed workflow skills may define their own worker profile. If the client has no worker profiles, run the step in the current session.
 
-**Defaults for every subagent call.** Use the current client's documented background, isolation, read-only, and model fields. Read role choices from `<project-root>/.pstack/config.yaml`; `setup-pstack` creates it. A role with `auto` uses the parent/session model. Never pass Cursor model slugs or Task fields to another client. The code playbooks use `feature_refactoring`, `bug_fix`, `perf_issue`, or `hillclimb`; prose and judgment use `judgment_prose`; panel and verification routes use their matching role keys. If the client has no subagent or panel API, run the work sequentially and report that fallback.
+**Defaults for every subagent call.** Use the current client's documented background, isolation, read-only, and model fields. Read role choices and `reasoning.default` from `<project-root>/.pstack/config.yaml`; `setup-pstack` creates it. Resolve a role as its explicit value, then `reasoning.default`, then the parent/session model when both are `auto`. Never pass Cursor model slugs or Task fields to another client. The code playbooks use `feature_refactoring`, `bug_fix`, `perf_issue`, or `hillclimb`; prose and judgment use `judgment_prose`; panel and verification routes use their matching role keys. If the client has no subagent or panel API, run the work sequentially and report that fallback.
 
 - Code, prose, and judgment use the configured role value, defaulting to `auto`.
 - Trivial mechanical edits use `swarm_workers`.
@@ -92,7 +92,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Vendor-specific model rules are not portable.** Use a configured model only when the current client exposes it and the user selected it. Otherwise use `auto` and say that the work ran on the current session model.
 
-**Match the model to the job.** Start from the role's value in `.pstack/config.yaml` or `auto`. Map the portable budget to the closest reasoning control the current client documents. Never pass an unverified model slug, vendor-specific effort field, or Task schema to another client. If the client rejects a selected model or does not support per-role routing, fall back to `auto` or sequential execution and state the fallback.
+**Match the model to the job.** Start from the role's value in `.pstack/config.yaml`, then `reasoning.default`, then `auto`. Map the portable budget to the closest reasoning control the current client documents. Never pass an unverified model slug, vendor-specific effort field, or Task schema to another client. If the client rejects a selected model or does not support per-role routing, fall back to `auto` or sequential execution and state the fallback.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 

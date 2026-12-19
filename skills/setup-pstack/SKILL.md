@@ -1,22 +1,20 @@
 ---
 name: setup-pstack
-description: Initialize pstack in the current project with safe portable defaults. Use for setup-pstack, pstack initialization, or preparing a project for Cursor, Codex, or OMP.
+description: Initialize pstack and configure its default model for the current client. Use for setup-pstack, pstack initialization, model selection, budget changes, or preparing a project for Cursor, Codex, or OMP.
 ---
 
 # Initialize pstack
 
-This is deliberately a small first-run command. Run it once in the project. It creates the portable project config and does not ask a model-selection questionnaire unless the user explicitly asks to configure models or a budget.
+This command has two small phases. It initializes the project, then configures one default model when the current config is still `auto`. It does not run the old nine-role questionnaire. Per-role overrides remain optional.
 
-## Default behavior
+## 1. Read the current state
 
 1. Locate the current project root from the active client. Do not search unrelated directories.
 2. Read `<project-root>/.pstack/config.yaml` if it exists.
 3. If it does not exist, create it with the exact default below.
-4. Preserve an existing config. Change nothing unless the user explicitly requested a budget, client, or role override.
+4. Preserve existing values. Change only fields the user selected or the one default-model choice in phase 2.
 5. Detect `cursor`, `codex`, or `omp` from the active client context. If detection is uncertain, write `client: auto`.
 6. Create `.pstack/README.md` if absent.
-7. Create only the adapter supported by the active client. Do not invent an OMP config filename or schema.
-8. Read back the files and report the paths. Stop. Do not turn basic initialization into a model or verification wizard.
 
 The portable source of truth is `<project-root>/.pstack/config.yaml`:
 
@@ -41,25 +39,35 @@ verification:
   project_skill: auto
 ```
 
-`auto` means the current session model or the client's documented default. It is intentional. Never guess a model slug, tool name, agent type, effort field, or background field.
+`reasoning.default: auto` means the current session model or the client's documented default. It is not a concrete pinned model.
 
-## Optional configuration
+## 2. Configure the default model
 
-Only when the user explicitly asks for it, update `budget` to `large`, `medium`, or `small`, or set role values to models and controls exposed by the active client. If a model list is unavailable, keep `auto`. A panel role may be a list only when the current client supports fan-out. Otherwise keep one `auto` value and run the phase sequentially.
+Run this phase when the user invoked `setup-pstack` normally and `reasoning.default` is still `auto`, or when the user explicitly asks to set/configure/change a model or budget. Skip it when the user explicitly asked for initialization only.
 
-The portable budget maps to the closest client-specific reasoning control at execution time:
+Ask one concise model-strategy question, not a role-by-role questionnaire:
+
+- `auto` — use the current session model; portable and always valid;
+- one concrete model exposed by the current client;
+- `configure per role later` — keep `reasoning.default: auto` and finish initialization.
+
+Before offering concrete models, enumerate only model identifiers and reasoning controls exposed by the active client. Never guess a model slug from another client. If the active client cannot expose a model list, offer `auto` and ask the user to provide a documented model identifier if they want a pinned model.
+
+When the user chooses a concrete default, write it to `reasoning.default`. Keep all role values at `auto`; an `auto` role inherits `reasoning.default`. When the user later requests per-role routing, write only the selected role values under `roles` and preserve the default.
+
+For an explicit budget request, write `large`, `medium`, or `small`. Map the label to the closest reasoning control at execution time:
 
 - `large` → the client's strongest supported normal reasoning level;
 - `medium` → one level below `large` when the client exposes levels;
 - `small` → a lower-cost supported level.
 
-Do not save client-specific model slugs as portable defaults. If the user selected a client-specific model, record it only when the user wants that project pinned to that model and the client documents the value.
+If the client has no reasoning control, preserve the label as project intent and state that the client ignored the effort distinction.
 
-## Client adapters
+## 3. Add the client adapter
 
 ### Cursor
 
-When running in Cursor, create or update only `.cursor/rules/pstack-models.mdc`. It is a generated projection of `.pstack/config.yaml`, not a second source of truth. Use `auto` for every role unless the user selected a confirmed Cursor model. Preserve unrelated Cursor rules.
+When running in Cursor, create or update only `.cursor/rules/pstack-models.mdc`. It is a generated projection of `.pstack/config.yaml`, not a second source of truth. Resolve each `auto` role through `reasoning.default`; use `auto` when the default is still `auto`. Preserve unrelated Cursor rules.
 
 ### Codex
 
@@ -73,14 +81,14 @@ Keep `.pstack/config.yaml` as the project configuration. Use the OMP APIs presen
 
 Create only `.pstack/config.yaml` and `.pstack/README.md`. Ask the user to invoke `poteto-mode` explicitly after initialization.
 
-## Verification
+## 4. Verify and report
 
 Initialization passes when:
 
 - `.pstack/config.yaml` exists and has all nine role keys;
-- every non-`auto` value was supplied by the user or exposed by the active client;
+- `reasoning.default` is either `auto` or a model identifier exposed by the active client or explicitly supplied by the user;
 - no token, credential, transcript, or machine-specific absolute path was written;
 - the current client can discover the installed `SKILL.md` directory;
 - any adapter points back to `.pstack/config.yaml` and does not replace it.
 
-Report the config path, detected client, adapter path if any, and the next invocation. A real model or subagent is not “verified” until a representative task runs.
+Report the config path, detected client, model strategy, budget, adapter path if any, and the next invocation. If the result remains `auto`, say explicitly: `No concrete model is pinned; pstack uses the current session model.` A real model or subagent is not “verified” until a representative task runs.
